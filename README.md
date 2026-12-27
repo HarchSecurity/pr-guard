@@ -74,4 +74,6 @@ review path is covered in CI without a GPU.
 
 ## License
 
-Apache-2.0. Findings are advisory — human approval still gates the merge.
+Harness code: Apache-2.0. The `harch-prguard` model weights are proprietary
+Harch Security property, served through the Harch gateway. Findings are
+advisory — human approval still gates the merge.
