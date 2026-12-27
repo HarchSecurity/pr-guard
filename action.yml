@@ -1,0 +1,40 @@
+
+name: 'PR Guard'
+description: 'AI security review for pull requests, powered by HARCH-ZERO (Harch Security).'
+author: 'Harch Security'
+
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  api_url:
+    description: 'Harch inference gateway URL'
+    required: false
+    default: 'https://harchsecurity.tech/api'
+  api_key:
+    description: 'Harch inference gateway API key'
+    required: false
+    default: ''
+  model:
+    description: 'Review model id'
+    required: false
+    default: 'harch-prguard-v0.1'
+  max_inline_comments:
+    description: 'Maximum number of inline review comments'
+    required: false
+    default: '10'
+  severity_threshold:
+    description: 'Minimum severity to include ("critical|high|medium|low|info|none")'
+    required: false
+    default: 'medium'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  env:
+    HARCH_API_URL: ${{ inputs.api_url }}
+    HARCH_API_KEY: ${{ inputs.api_key }}
+    HARCH_MODEL: ${{ inputs.model }}
+    HARCH_MAX_INLINE: ${{ inputs.max_inline_comments }}
+    HARCH_SEVERITY_THRESHOLD: ${{ inputs.severity_threshold }}
