@@ -32,8 +32,12 @@ def parse_diff(path: str, patch: str) -> list[dict]:
     return hunks
 
 
-def hunk_text(hunk: dict) -> str:
-    """Only added/kept lines with relative line numbers preserved."""
+def hunk_text(hunk: dict, added_only: bool = True) -> str:
+    """Added lines with real line numbers as ``"<line-no>: <code>"``.
+
+    Context lines are kept only when ``added_only=False`` (used by the
+    model prompt builder so the reviewer sees surrounding code).
+    """
     out, line = [], hunk["start_line"]
     for raw in hunk["content"].splitlines():
         if raw.startswith("+"):
@@ -41,6 +45,8 @@ def hunk_text(hunk: dict) -> str:
             line += 1
         elif raw.startswith("-"):
             pass
+        elif added_only:
+            line += 1
         else:
             out.append(f"{line}: {raw}")
             line += 1

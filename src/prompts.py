@@ -12,9 +12,10 @@ PR_GUARD_SYSTEM = (
 )
 
 
-def build_user_prompt(path: str, numbered_chunk: str) -> str:
-    return (
-        f"FILE: {path}\n"
-        f"```\n{numbered_chunk}\n```\n\n"
-        "Return the JSON array of security findings now (possibly empty)."
-    )
+def build_user_prompt(path: str, numbered_chunk: str, context: str = "") -> str:
+    parts = [f"FILE: {path}"]
+    if context:
+        parts.append(f"Context (nearby lines):\n```\n{context}\n```")
+    parts.append(f"Diff (added lines):\n```\n{numbered_chunk}\n```")
+    parts.append("Return the JSON array of security findings now (possibly empty).")
+    return "\n\n".join(parts)
