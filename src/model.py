@@ -126,16 +126,21 @@ _COMPILED = [(re.compile(p, re.I), t, c, s, o)
 
 
 def _path_ok(opts: dict, path: str) -> bool:
-    """Apply only_paths / not_paths globs to a repo path."""
+    """Apply only_paths / not_paths globs to a repo path.
+
+    A glob is matched against the full path AND against basenames —
+    using the glob's own last segment for the basename comparison, so
+    ``**/Dockerfile*`` matches a root-level ``Dockerfile`` too.
+    """
+    base = path.rsplit("/", 1)[-1]
+    def _hit(g: str) -> bool:
+        return (fnmatch.fnmatch(path, g)
+                or fnmatch.fnmatch(base, g)
+                or fnmatch.fnmatch(base, g.rsplit("/", 1)[-1]))
     only = opts.get("only_paths")
-    if only and not any(fnmatch.fnmatch(path, g) or
-                        fnmatch.fnmatch(path.rsplit("/", 1)[-1], g)
-                        for g in only):
+    if only and not any(_hit(g) for g in only):
         return False
-    for g in opts.get("not_paths", []):
-        if fnmatch.fnmatch(path, g) or fnmatch.fnmatch(path.rsplit("/", 1)[-1], g):
-            return False
-    return True
+    return not any(_hit(g) for g in opts.get("not_paths", []))
 
 
 def _line_ok(opts: dict, line: str) -> bool:

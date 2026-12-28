@@ -7,11 +7,28 @@ import re
 CODE_EXTENSIONS = (".py", ".js", ".ts", ".tsx", ".jsx", ".go", ".java",
                    ".rb", ".php", ".cs", ".c", ".cpp", ".rs", ".kt", ".swift")
 
+# Security-relevant non-code files the rule corpus covers (container rules,
+# supply-chain shell rules). Without these, the Dockerfile/compose rules
+# would be dead code.
+SPECIAL_NAMES = ("dockerfile", "docker-compose", "compose")
+SHELL_EXTENSIONS = (".sh", ".bash")
+
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
 
 def filter_code_files(path: str) -> bool:
-    return path.endswith(CODE_EXTENSIONS) and not path.startswith("vendor/")
+    if path.startswith("vendor/"):
+        return False
+    if path.endswith(CODE_EXTENSIONS):
+        return True
+    base = path.rsplit("/", 1)[-1].lower()
+    if base in SPECIAL_NAMES or base.startswith("dockerfile"):
+        return True
+    if base.endswith(SHELL_EXTENSIONS):
+        return True
+    if base.endswith((".yml", ".yaml")) and "compose" in base:
+        return True
+    return False
 
 
 def parse_diff(path: str, patch: str) -> list[dict]:
